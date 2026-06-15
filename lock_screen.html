@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>LOCKED</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{background:#000;height:100%;width:100%;overflow:hidden;position:fixed;top:0;left:0;right:0;bottom:0;font-family:Arial,sans-serif}
+#overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;height:-webkit-fill-available;background:#000;display:flex;justify-content:center;align-items:center;z-index:2147483647;touch-action:auto;pointer-events:auto}
+.red-box{width:320px;max-width:88vw;background:#cc0000;border:3px solid #ff0000;border-radius:14px;padding:28px 22px;text-align:center;box-shadow:0 0 80px rgba(255,0,0,0.6);position:relative;pointer-events:auto;touch-action:auto;z-index:2147483647}
+.hacked-text{color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:2px;margin-bottom:6px;text-shadow:0 0 15px rgba(255,255,255,0.2);word-break:break-word;line-height:1.3}
+.sub-text{color:#ffcccc;font-size:11px;margin-bottom:15px;letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:8px}
+.info-area{background:rgba(0,0,0,0.2);border-radius:8px;padding:8px 10px;margin-bottom:15px}
+.info-area p{color:#ffcccc;font-size:10px;margin:3px 0;font-family:monospace;letter-spacing:1px}
+.info-area .val{color:#ffffff;font-weight:bold}
+.pwd-input{width:100%;padding:14px;font-size:18px;background:#ffffff;border:2px solid #990000;border-radius:8px;color:#000000;text-align:center;outline:none;letter-spacing:4px;font-family:Arial,sans-serif;margin-bottom:12px;pointer-events:auto;touch-action:auto;z-index:2147483647;position:relative;-webkit-user-select:text;user-select:text}
+.pwd-input::placeholder{color:#999;font-size:13px;letter-spacing:1px}
+.unlock-btn{width:100%;padding:14px;font-size:16px;font-weight:bold;background:#990000;border:2px solid #ff3333;border-radius:8px;color:#ffffff;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:0.2s;font-family:Arial,sans-serif;pointer-events:auto;touch-action:auto;z-index:2147483647;position:relative}
+.unlock-btn:active{background:#ff0000;transform:scale(0.97)}
+.error-msg{color:#ffffff;font-size:13px;display:none;background:rgba(0,0,0,0.5);padding:8px;border-radius:6px;margin-top:8px;border:1px solid rgba(255,255,255,0.2)}
+.footer-text{color:#ffcccc;font-size:9px;margin-top:12px;letter-spacing:1px;border-top:1px solid rgba(255,255,255,0.08);padding-top:7px;opacity:0.5}
+</style>
+</head>
+<body>
+<div id="overlay">
+<div class="red-box">
+<div class="hacked-text">⚠ HACKER..! SAI IS HERE ⚠</div>
+<div class="sub-text">⛔ YOUR DEVICE IS LOCKED ⛔</div>
+<div class="info-area">
+<p>► STATUS: <span class="val">LOCKED</span></p>
+<p>► DEVICE ID: <span class="val" id="devid"></span></p>
+<p>► ATTEMPTS: <span class="val" id="att">0</span></p>
+</div>
+<input type="password" class="pwd-input" id="pwd" placeholder="ENTER PASSWORD" autofocus autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<button class="unlock-btn" id="unlockBtn">UNLOCK DEVICE</button>
+<div class="error-msg" id="err">✖ WRONG PASSWORD! TRY AGAIN</div>
+<div class="footer-text">◆ CONTACT ADMINISTRATOR TO UNLOCK ◆</div>
+</div>
+</div>
+<script>
+(function(){
+var correctPass = "SAI2026";
+var attempts = 0;
+var unlocked = localStorage.getItem('ul') === '1';
+
+// Device ID
+var id = '';
+for(var i=0;i<8;i++){
+    id += Math.floor(Math.random()*16).toString(16).toUpperCase();
+}
+document.getElementById('devid').innerText = id;
+
+// Attempts
+var saved = localStorage.getItem('la');
+if(saved) attempts = parseInt(saved);
+document.getElementById('att').innerText = attempts;
+
+// Already unlocked?
+if(unlocked){
+    document.getElementById('overlay').remove();
+}
+
+// Unlock function
+window.doUnlock = function(){
+    var input = document.getElementById('pwd');
+    var pwd = input.value;
+    attempts++;
+    localStorage.setItem('la', attempts.toString());
+    document.getElementById('att').innerText = attempts;
+    
+    if(pwd === correctPass){
+        localStorage.setItem('ul', '1');
+        document.getElementById('overlay').remove();
+        return true;
+    }
+    
+    var err = document.getElementById('err');
+    err.style.display = 'block';
+    input.value = '';
+    input.focus();
+    setTimeout(function(){ err.style.display = 'none'; }, 2500);
+    return false;
+};
+
+// Button click
+document.getElementById('unlockBtn').onclick = function(e){
+    e.preventDefault();
+    doUnlock();
+};
+
+// Enter key
+document.getElementById('pwd').onkeydown = function(e){
+    if(e.key === 'Enter'){
+        e.preventDefault();
+        doUnlock();
+        return false;
+    }
+    // সব keys অনুমোদিত টাইপিং এর জন্য
+    return true;
+};
+
+// Input focus - কিবোর্ড আসার জন্য
+document.getElementById('pwd').onclick = function(){
+    this.focus();
+};
+
+// Touch on input - কিবোর্ড খোলার জন্য
+document.getElementById('pwd').ontouchstart = function(e){
+    e.stopPropagation();
+    this.focus();
+};
+
+// ============ NAVIGATION BLOCK ============
+
+// Back button block
+history.pushState(null, null, location.href);
+window.addEventListener('popstate', function(e){
+    e.preventDefault();
+    history.pushState(null, null, location.href);
+});
+
+setInterval(function(){
+    history.pushState(null, null, location.href);
+}, 200);
+
+// Key block (except for typing)
+document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Tab' || e.key === 'Home' || 
+       e.key === 'ContextMenu' || e.key === 'Meta' || e.key === 'Alt' ||
+       e.key === 'F1' || e.key === 'F2' || e.key === 'F3' || e.key === 'F4' ||
+       e.key === 'F5' || e.key === 'F6' || e.key === 'F7' || e.key === 'F8' ||
+       e.key === 'F9' || e.key === 'F10' || e.key === 'F11' || e.key === 'F12' ||
+       e.key === 'VolumeUp' || e.key === 'VolumeDown' || e.key === 'VolumeMute' ||
+       e.keyCode === 4 || e.keyCode === 3){
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+}, true);
+
+// Touch block - শুধু red box এর ভিতর allowed
+document.addEventListener('touchstart', function(e){
+    var target = e.target;
+    if(target.closest('.red-box')){
+        return; // Allow inside red box
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('pwd').focus();
+}, {passive: false, capture: true});
+
+// Context menu block
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); return false; });
+
+// Copy/paste block
+document.addEventListener('copy', function(e){ e.preventDefault(); });
+document.addEventListener('paste', function(e){ e.preventDefault(); });
+
+// Visibility change - app switch করলেও overlay থাকবে
+document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){
+        // User came back - overlay still there
+    }
+});
+
+// Force focus
+setInterval(function(){
+    var inp = document.getElementById('pwd');
+    if(inp && document.activeElement !== inp && document.getElementById('overlay')){
+        // Don't force focus if keyboard is open - let user type
+    }
+}, 500);
+
+// Initial focus
+setTimeout(function(){
+    document.getElementById('pwd').focus();
+}, 500);
+
+})();
+</script>
+</body>
+</html>
